@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Authors>Jose Miguel Alfaro Chan; Jean Carlo Araya Martinez; Antonio Rojas Loaiza</Authors>
+  </PropertyGroup>
+</Project>

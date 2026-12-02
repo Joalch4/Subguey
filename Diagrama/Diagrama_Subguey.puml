@@ -1,0 +1,243 @@
+@startuml Subguey
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+title SUBGÜEY | Diagrama de clases
+
+package "Interfaces" {
+  interface ISandwich {
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+    + ObtenerTamano() : Tamano
+  }
+}
+package "Modelos" {
+  abstract class SandwichBase {
+    # tamano : Tamano {readonly}
+    # nombre : string {readonly}
+    # precio15 : decimal {readonly}
+    # precio30 : decimal {readonly}
+    # SandwichBase(nombre : string, tamano : Tamano, precio15 : decimal, precio30 : decimal)
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+    + ObtenerTamano() : Tamano
+  }
+  class Pavo <<sealed>> {
+    + Pavo(tamano : Tamano)
+  }
+  class Italiano <<sealed>> {
+    + Italiano(tamano : Tamano)
+  }
+  class Beef <<sealed>> {
+    + Beef(tamano : Tamano)
+  }
+  class Veggie <<sealed>> {
+    + Veggie(tamano : Tamano)
+  }
+  class Atun <<sealed>> {
+    + Atun(tamano : Tamano)
+  }
+  class Pollo <<sealed>> {
+    + Pollo(tamano : Tamano)
+  }
+  class Orden <<sealed>> {
+    - sandwiches : List<ISandwich> {readonly}
+    + Cantidad : int {get}
+    + AgregarSandwich(sandwich : ISandwich) : void
+    + ObtenerTotal() : decimal
+    + ObtenerDetalle() : string
+    + LimpiarOrden() : void
+  }
+  class Dinero <<static internal>> {
+    {static} ~ Formatear(valor : decimal) : string
+  }
+}
+package "Decoradores" {
+  abstract class AdicionalDecorator {
+    # sandwich : ISandwich {readonly}
+    # AdicionalDecorator(sandwich : ISandwich)
+    {abstract} + ObtenerDescripcion() : string
+    {abstract} + ObtenerPrecio() : decimal
+    + ObtenerTamano() : Tamano
+  }
+  class Aguacate <<sealed>> {
+    + Aguacate(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+  class DobleProteina <<sealed>> {
+    + DobleProteina(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+  class Hongos <<sealed>> {
+    + Hongos(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+  class Refresco <<sealed>> {
+    + Refresco(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+  class Sopa <<sealed>> {
+    + Sopa(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+  class Postre <<sealed>> {
+    + Postre(sandwich : ISandwich)
+    - CostoAdicional() : decimal
+    + ObtenerDescripcion() : string
+    + ObtenerPrecio() : decimal
+  }
+}
+package "Fabricas" {
+  abstract class CreadorSandwich {
+    + Crear(tamano : Tamano) : ISandwich
+    {abstract} # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorPavo <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorItaliano <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorBeef <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorVeggie <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorAtun <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class CreadorPollo <<sealed>> {
+    # CrearSandwich(tamano : Tamano) : ISandwich
+  }
+  class FabricaSandwiches <<static>> {
+    {static} + Crear(tipo : TipoSandwich, tamano : Tamano) : ISandwich
+  }
+  class FabricaAdicionales <<static>> {
+    {static} + Crear(tipo : TipoAdicional, sandwich : ISandwich) : ISandwich
+  }
+}
+package "Servicios" {
+  class RestauranteFacade <<sealed>> {
+    - orden : Orden {readonly}
+    - sandwichActual : ISandwich?
+    + TieneSandwichActual : bool {get}
+    + CompraFinalizada : bool {get; private set}
+    + CantidadSandwiches : int {get}
+    + IniciarSandwich(tipo : TipoSandwich, tamano : Tamano) : void
+    + AgregarAdicional(tipo : TipoAdicional) : void
+    + ConfirmarSandwich() : void
+    + CancelarSandwich() : void
+    + ConsultarSandwichActual() : string
+    + ConsultarOrden() : string
+    + FinalizarCompra() : string
+    + NuevaOrden() : void
+    - VerificarCompraAbierta() : void
+    - ObtenerActual() : ISandwich
+  }
+}
+package "Enumeraciones" {
+  enum Tamano {
+    Pequeño = 15
+    Grande = 30
+  }
+  enum TipoSandwich {
+    Pavo
+    Italiano
+    Beef
+    Veggie
+    Atun
+    Pollo
+  }
+  enum TipoAdicional {
+    Aguacate
+    DobleProteina
+    Hongos
+    Refresco
+    Sopa
+    Postre
+  }
+}
+package "Presentacion" {
+  class VentanaPrincipal <<sealed>> {
+    - restaurante : RestauranteFacade
+    + VentanaPrincipal()
+    - ActualizarPantalla() : void
+    - Ejecutar(accion : Action) : void
+  }
+  class Form <<framework>> {
+  }
+}
+SandwichBase ..|> ISandwich
+AdicionalDecorator ..|> ISandwich
+AdicionalDecorator --> "1" ISandwich : envuelve
+Pavo --|> SandwichBase
+CreadorPavo --|> CreadorSandwich
+CreadorPavo ..> Pavo : crea
+FabricaSandwiches ..> CreadorPavo
+Italiano --|> SandwichBase
+CreadorItaliano --|> CreadorSandwich
+CreadorItaliano ..> Italiano : crea
+FabricaSandwiches ..> CreadorItaliano
+Beef --|> SandwichBase
+CreadorBeef --|> CreadorSandwich
+CreadorBeef ..> Beef : crea
+FabricaSandwiches ..> CreadorBeef
+Veggie --|> SandwichBase
+CreadorVeggie --|> CreadorSandwich
+CreadorVeggie ..> Veggie : crea
+FabricaSandwiches ..> CreadorVeggie
+Atun --|> SandwichBase
+CreadorAtun --|> CreadorSandwich
+CreadorAtun ..> Atun : crea
+FabricaSandwiches ..> CreadorAtun
+Pollo --|> SandwichBase
+CreadorPollo --|> CreadorSandwich
+CreadorPollo ..> Pollo : crea
+FabricaSandwiches ..> CreadorPollo
+Aguacate --|> AdicionalDecorator
+FabricaAdicionales ..> Aguacate : crea
+DobleProteina --|> AdicionalDecorator
+FabricaAdicionales ..> DobleProteina : crea
+Hongos --|> AdicionalDecorator
+FabricaAdicionales ..> Hongos : crea
+Refresco --|> AdicionalDecorator
+FabricaAdicionales ..> Refresco : crea
+Sopa --|> AdicionalDecorator
+FabricaAdicionales ..> Sopa : crea
+Postre --|> AdicionalDecorator
+FabricaAdicionales ..> Postre : crea
+Orden o-- "0..*" ISandwich : contiene
+RestauranteFacade *-- "1" Orden
+RestauranteFacade --> "0..1" ISandwich : actual
+RestauranteFacade ..> FabricaSandwiches
+RestauranteFacade ..> FabricaAdicionales
+RestauranteFacade ..> Dinero
+VentanaPrincipal *-- "1" RestauranteFacade
+VentanaPrincipal --|> Form
+ISandwich ..> Tamano
+FabricaSandwiches ..> TipoSandwich
+FabricaAdicionales ..> TipoAdicional
+CreadorSandwich ..> ISandwich
+CreadorSandwich ..> Tamano
+SandwichBase ..> Dinero
+Orden ..> Dinero
+Aguacate ..> Dinero
+DobleProteina ..> Dinero
+Hongos ..> Dinero
+Refresco ..> Dinero
+Sopa ..> Dinero
+Postre ..> Dinero
+note bottom of VentanaPrincipal : Controles WinForms omitidos para legibilidad.
+footer Integrantes: Jose Miguel Alfaro Chan · Jean Carlo Araya Martinez · Antonio Rojas Loaiza
+@enduml
