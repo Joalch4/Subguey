@@ -24,8 +24,8 @@ public sealed class VentanaPrincipal : Form
     {
         Text = "Subgüey | Punto de venta";
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1080, 670);
-        MinimumSize = new Size(880, 600);
+        ClientSize = new Size(1080, 740);
+        MinimumSize = new Size(880, 640);
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(245, 247, 245);
         AutoScaleMode = AutoScaleMode.Font;
@@ -47,7 +47,7 @@ public sealed class VentanaPrincipal : Form
         encabezado.Controls.Add(new Label { Text = "Integrantes: Jose Miguel Alfaro Chan · Jean Carlo Araya Martinez · Antonio Rojas Loaiza", Dock = DockStyle.Bottom, Height = 24, Padding = new Padding(18, 0, 0, 0), TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 9), ForeColor = Color.White });
         raiz.Controls.Add(encabezado, 0, 0); raiz.SetColumnSpan(encabezado, 2);
 
-        var controles = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Color.White, Padding = new Padding(15), Margin = new Padding(0, 0, 12, 0) };
+        var controles = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Color.White, Padding = new Padding(12, 8, 12, 8), Margin = new Padding(0, 0, 12, 0) };
         controles.Controls.Add(Titulo("1. Elegí el sándwich"));
         controles.Controls.Add(Etiqueta("Proteína")); controles.Controls.Add(proteina);
         controles.Controls.Add(Etiqueta("Tamaño")); controles.Controls.Add(tamano);
@@ -61,9 +61,9 @@ public sealed class VentanaPrincipal : Form
 
         var resumen = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, BackColor = Color.White, Padding = new Padding(15), Margin = new Padding(0) };
         resumen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        resumen.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        resumen.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         resumen.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
-        resumen.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        resumen.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         resumen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         resumen.Controls.Add(Titulo("Sándwich en preparación"), 0, 0);
         resumen.Controls.Add(actual, 0, 1);
@@ -103,14 +103,15 @@ public sealed class VentanaPrincipal : Form
         combo.DataSource = valores;
     }
 
-    private static Label Etiqueta(string texto) => new() { Text = texto, AutoSize = true, Margin = new Padding(3, 5, 3, 1) };
-    private static Label Titulo(string texto) => new() { Text = texto, AutoSize = true, Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.FromArgb(21, 91, 55), Margin = new Padding(3, 12, 3, 5) };
+    private static Label Etiqueta(string texto) => new() { Text = texto, AutoSize = true, Margin = new Padding(3, 3, 3, 1) };
+    private static Label Titulo(string texto) => new() { Text = texto, AutoSize = true, Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = Color.FromArgb(21, 91, 55), Margin = new Padding(3, 7, 3, 4) };
     private static Button CrearBoton(string texto, bool principal = false) => new()
     {
         Text = texto, Width = 235, Height = 34, FlatStyle = FlatStyle.Flat,
         BackColor = principal ? Color.FromArgb(21, 91, 55) : Color.White,
         ForeColor = principal ? Color.White : Color.FromArgb(21, 91, 55),
-        Margin = new Padding(3, 5, 3, 3)
+        Margin = new Padding(3, 3, 3, 2),
+        UseVisualStyleBackColor = false
     };
 
     private void Ejecutar(Action accion)
@@ -120,6 +121,14 @@ public sealed class VentanaPrincipal : Form
         ActualizarPantalla();
     }
 
+    private static void ActualizarColorBoton(Button boton, bool principal)
+    {
+        Color verde = Color.FromArgb(21, 91, 55);
+        boton.BackColor = !boton.Enabled ? Color.FromArgb(230, 234, 230) : principal ? verde : Color.White;
+        boton.ForeColor = !boton.Enabled ? SystemColors.GrayText : principal ? Color.White : verde;
+        boton.FlatAppearance.BorderColor = boton.Enabled ? verde : Color.FromArgb(190, 198, 190);
+    }
+
     private void ActualizarPantalla()
     {
         bool preparando = restaurante.TieneSandwichActual;
@@ -127,7 +136,14 @@ public sealed class VentanaPrincipal : Form
         proteina.Enabled = tamano.Enabled = iniciar.Enabled = abierta && !preparando;
         adicional.Enabled = agregar.Enabled = confirmar.Enabled = cancelar.Enabled = abierta && preparando;
         finalizar.Enabled = abierta && !preparando && restaurante.CantidadSandwiches > 0;
+        ActualizarColorBoton(iniciar, true);
+        ActualizarColorBoton(agregar, true);
+        ActualizarColorBoton(confirmar, true);
+        ActualizarColorBoton(cancelar, false);
+        ActualizarColorBoton(finalizar, true);
+        ActualizarColorBoton(nueva, false);
         actual.Text = restaurante.ConsultarSandwichActual();
+        actual.Select(0, 0);
         factura.Text = restaurante.ConsultarOrden();
         estado.Text = restaurante.CompraFinalizada ? "Compra finalizada" : $"{restaurante.CantidadSandwiches} sándwich(es) en la orden";
     }
